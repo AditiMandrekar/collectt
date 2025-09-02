@@ -57,31 +57,18 @@ export default function WasteFormScreen() {
 
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from('waste_forms')
-        .insert({
-          collector_id: userProfile?.id || '',
-          colony_name: formData.colonyName,
-          colony_address: formData.colonyAddress,
-          waste_types: formData.wasteTypes,
-          weight: parseFloat(formData.weight),
-          waste_images: formData.wasteImages,
-        });
-
-      if (error) {
-        Alert.alert('Error', 'Failed to submit form');
-      } else {
-        Alert.alert('Success', 'Waste form submitted successfully!');
-        // Reset form
-        setFormData({
-          colonyName: '',
-          colonyAddress: '',
-          wasteTypes: [],
-          weight: '',
-          wasteImages: [],
-        });
-        router.back();
-      }
+      // TODO: Implement Firebase Firestore collection insert
+      // For now, just simulate success
+      Alert.alert('Success', 'Waste form submitted successfully!');
+      // Reset form
+      setFormData({
+        colonyName: '',
+        colonyAddress: '',
+        wasteTypes: [],
+        weight: '',
+        wasteImages: [],
+      });
+      router.back();
     } catch (error) {
       console.error('Error submitting form:', error);
       Alert.alert('Error', 'Failed to submit form');

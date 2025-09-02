@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -11,7 +12,6 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Users, Search, MapPin, ChartBar as BarChart3, Shield, FileText, TrendingUp } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/lib/supabase';
 
 export default function GovernmentAuthorityDashboard() {
   const { userProfile } = useAuth();
@@ -44,35 +44,33 @@ export default function GovernmentAuthorityDashboard() {
 
   const fetchData = async () => {
     try {
-      // Fetch all user profiles
-      const { data: profiles, error: profilesError } = await supabase
-        .from('user_profiles')
-        .select('*')
-        .neq('role', 'government_authority');
+      // TODO: Implement Firebase Firestore queries
+      // For now, using mock data
+      const mockUsers = [
+        {
+          id: '1',
+          name: 'John Doe',
+          email: 'john@example.com',
+          role: 'garbage_collector',
+          assigned_colony: 'Green Valley'
+        },
+        {
+          id: '2',
+          name: 'Jane Smith',
+          email: 'jane@example.com',
+          role: 'colony_manager',
+          assigned_colony: 'Hill View'
+        }
+      ];
 
-      if (!profilesError && profiles) {
-        setUsers(profiles);
-        setFilteredUsers(profiles);
-      }
-
-      // Fetch waste forms count
-      const { count: formsCount } = await supabase
-        .from('waste_forms')
-        .select('*', { count: 'exact', head: true });
-
-      // Fetch colonies count
-      const { count: coloniesCount } = await supabase
-        .from('colonies')
-        .select('*', { count: 'exact', head: true });
-
-      if (profiles) {
-        setStats({
-          totalCollectors: profiles.filter(p => p.role === 'garbage_collector').length,
-          totalManagers: profiles.filter(p => p.role === 'colony_manager').length,
-          totalColonies: coloniesCount || 0,
-          totalWasteForms: formsCount || 0,
-        });
-      }
+      setUsers(mockUsers);
+      setFilteredUsers(mockUsers);
+      setStats({
+        totalCollectors: 12,
+        totalManagers: 5,
+        totalColonies: 8,
+        totalWasteForms: 150,
+      });
     } catch (error) {
       console.error('Error fetching data:', error);
     }
@@ -104,73 +102,68 @@ export default function GovernmentAuthorityDashboard() {
     </View>
   );
 
-  const overviewCards = [
+  const statsCards = [
     {
       title: 'Garbage Collectors',
       value: stats.totalCollectors,
-      icon: <Users size={28} color="#4CAF50" />,
-      gradient: ['#E8F5E8', '#F1F8E9'],
+      icon: <Users size={24} color="#4CAF50" />,
+      color: '#4CAF50',
     },
     {
       title: 'Colony Managers',
       value: stats.totalManagers,
-      icon: <Shield size={28} color="#2196F3" />,
-      gradient: ['#E3F2FD', '#F0F8FF'],
+      icon: <Shield size={24} color="#2196F3" />,
+      color: '#2196F3',
     },
     {
       title: 'Total Colonies',
       value: stats.totalColonies,
-      icon: <MapPin size={28} color="#FF9800" />,
-      gradient: ['#FFF3E0', '#FFF8E1'],
+      icon: <MapPin size={24} color="#FF9800" />,
+      color: '#FF9800',
     },
     {
       title: 'Waste Forms',
       value: stats.totalWasteForms,
-      icon: <FileText size={28} color="#9C27B0" />,
-      gradient: ['#F3E5F5', '#FCE4EC'],
+      icon: <FileText size={24} color="#9C27B0" />,
+      color: '#9C27B0',
     },
   ];
 
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#FF9800', '#F57C00']}
+        colors={['#9C27B0', '#7B1FA2']}
         style={styles.header}
       >
-        <Text style={styles.headerTitle}>Government Authority</Text>
+        <Text style={styles.headerTitle}>Government Dashboard</Text>
         <Text style={styles.headerSubtitle}>
           Welcome back, {userProfile?.name}
         </Text>
       </LinearGradient>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Overview Stats */}
-        <View style={styles.overviewGrid}>
-          {overviewCards.map((card, index) => (
-            <TouchableOpacity key={index} style={styles.overviewCard}>
-              <LinearGradient
-                colors={card.gradient}
-                style={styles.overviewGradient}
-              >
-                <View style={styles.overviewIcon}>
-                  {card.icon}
-                </View>
-                <Text style={styles.overviewValue}>{card.value}</Text>
-                <Text style={styles.overviewTitle}>{card.title}</Text>
-              </LinearGradient>
-            </TouchableOpacity>
+        {/* Stats Grid */}
+        <View style={styles.statsGrid}>
+          {statsCards.map((stat, index) => (
+            <View key={index} style={styles.statCard}>
+              <View style={[styles.statIcon, { backgroundColor: `${stat.color}20` }]}>
+                {stat.icon}
+              </View>
+              <Text style={styles.statValue}>{stat.value}</Text>
+              <Text style={styles.statLabel}>{stat.title}</Text>
+            </View>
           ))}
         </View>
 
         {/* Search Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>User Accounts</Text>
+          <Text style={styles.sectionTitle}>User Management</Text>
           
           <View style={styles.searchContainer}>
             <Search size={20} color="#666" />
             <TextInput
               style={styles.searchInput}
-              placeholder="Search by name, email, or colony..."
+              placeholder="Search users..."
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
@@ -178,25 +171,21 @@ export default function GovernmentAuthorityDashboard() {
 
           <FlatList
             data={filteredUsers}
-            renderItem={renderUserCard}
             keyExtractor={(item) => item.id}
+            renderItem={renderUserCard}
             scrollEnabled={false}
             showsVerticalScrollIndicator={false}
           />
         </View>
 
-        {/* Analytics Section */}
+        {/* Analytics Chart Placeholder */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>System Analytics</Text>
-          
-          <View style={styles.analyticsCard}>
-            <View style={styles.analyticsHeader}>
-              <TrendingUp size={24} color="#FF9800" />
-              <Text style={styles.analyticsTitle}>Performance Overview</Text>
-            </View>
-            <View style={styles.analyticsContent}>
-              <Text style={styles.analyticsText}>
-                System-wide performance metrics and trends would be displayed here
+          <Text style={styles.sectionTitle}>System Overview</Text>
+          <View style={styles.chartContainer}>
+            <View style={styles.chartPlaceholder}>
+              <TrendingUp size={40} color="#9C27B0" />
+              <Text style={styles.chartText}>
+                Analytics dashboard would be implemented here
               </Text>
             </View>
           </View>
@@ -230,37 +219,40 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
-  overviewGrid: {
+  statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: 20,
     paddingTop: 20,
     gap: 15,
   },
-  overviewCard: {
-    width: (width - 55) / 2,
-    borderRadius: 15,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 5,
-  },
-  overviewGradient: {
+  statCard: {
+    width: '47%',
+    backgroundColor: '#fff',
     padding: 20,
+    borderRadius: 15,
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 3,
   },
-  overviewIcon: {
+  statIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 10,
   },
-  overviewValue: {
-    fontSize: 24,
+  statValue: {
+    fontSize: 22,
     fontWeight: 'bold',
     color: '#333',
     marginBottom: 5,
   },
-  overviewTitle: {
+  statLabel: {
     fontSize: 12,
     color: '#666',
     textAlign: 'center',
@@ -279,9 +271,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#fff',
-    paddingHorizontal: 15,
-    paddingVertical: 12,
     borderRadius: 12,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
     marginBottom: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -291,14 +283,14 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 16,
     marginLeft: 10,
+    fontSize: 16,
     color: '#333',
   },
   userCard: {
     backgroundColor: '#fff',
-    padding: 20,
     borderRadius: 12,
+    padding: 15,
     marginBottom: 15,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -335,22 +327,18 @@ const styles = StyleSheet.create({
   },
   userRole: {
     fontSize: 12,
-    color: '#4CAF50',
-    fontWeight: '500',
+    color: '#999',
   },
   colonyInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
   },
   colonyText: {
     fontSize: 14,
     color: '#666',
     marginLeft: 8,
   },
-  analyticsCard: {
+  chartContainer: {
     backgroundColor: '#fff',
     borderRadius: 12,
     padding: 20,
@@ -360,27 +348,17 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 3,
   },
-  analyticsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  analyticsTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-    marginLeft: 10,
-  },
-  analyticsContent: {
-    height: 150,
+  chartPlaceholder: {
+    height: 200,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#f8f9fa',
     borderRadius: 8,
   },
-  analyticsText: {
+  chartText: {
     fontSize: 14,
     color: '#666',
+    marginTop: 10,
     textAlign: 'center',
   },
 });

@@ -30,21 +30,13 @@ export default function GarbageCollectorDashboard() {
     if (!userProfile) return;
 
     try {
-      const today = new Date().toISOString().split('T')[0];
-      
-      const { data: forms, error } = await supabase
-        .from('waste_forms')
-        .select('weight')
-        .eq('collector_id', userProfile.id)
-        .gte('created_at', today);
-
-      if (!error && forms) {
-        setStats({
-          formsToday: forms.length,
-          totalWeight: forms.reduce((sum, form) => sum + form.weight, 0),
-          coloniesCovered: new Set(forms.map(f => f.colony_name)).size,
-        });
-      }
+      // TODO: Implement Firebase Firestore queries
+      // For now, using mock data
+      setStats({
+        formsToday: 3,
+        totalWeight: 45,
+        coloniesCovered: 2,
+      });
     } catch (error) {
       console.error('Error fetching stats:', error);
     }

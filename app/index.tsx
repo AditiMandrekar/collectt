@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -397,80 +398,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 30,
   },
-  servicesContainer: {
-    paddingVertical: 20,
-  },
-  serviceCard: {
-    backgroundColor: '#f8f8f8',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 15,
-    alignItems: 'center',
-  },
-  serviceTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-    marginTop: 10,
-    marginBottom: 5,
-  },
-  serviceDescription: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-  },
-  statsSection: {
-    backgroundColor: '#f0f0f0',
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingVertical: 20,
-  },
-  statItem: {
-    alignItems: 'center',
-  },
-  statNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#4CAF50',
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 5,
-  },
-  contactSection: {
-    backgroundColor: '#fff',
-  },
-  contactInfo: {
-    marginBottom: 30,
-  },
-  contactItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  contactText: {
-    fontSize: 16,
-    color: '#333',
-    marginLeft: 15,
-    flex: 1,
-  },
-  contactButton: {
-    backgroundColor: '#4CAF50',
-    paddingVertical: 15,
-    paddingHorizontal: 30,
-    borderRadius: 25,
-    alignItems: 'center',
-  },
-  contactButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-    marginBottom: 30,
-  },
   servicesGrid: {
     gap: 20,
   },
@@ -551,7 +478,7 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
   },
   reviewCard: {
-    width: Dimensions.get('window').width * 0.8,
+    width: width * 0.8,
     backgroundColor: '#fff',
     padding: 20,
     borderRadius: 15,

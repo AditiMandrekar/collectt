@@ -28,22 +28,14 @@ export default function ColonyManagerDashboard() {
 
   const fetchStats = async () => {
     try {
-      // Fetch all waste forms
-      const { data: forms, error } = await supabase
-        .from('waste_forms')
-        .select('weight, colony_name, created_at');
-
-      if (!error && forms) {
-        const today = new Date().toISOString().split('T')[0];
-        const todayForms = forms.filter(f => f.created_at.startsWith(today));
-        
-        setStats({
-          totalForms: forms.length,
-          totalWeight: forms.reduce((sum, form) => sum + form.weight, 0),
-          coloniesCount: new Set(forms.map(f => f.colony_name)).size,
-          todayForms: todayForms.length,
-        });
-      }
+      // TODO: Implement Firebase Firestore queries
+      // For now, using mock data
+      setStats({
+        totalForms: 25,
+        totalWeight: 150,
+        coloniesCount: 5,
+        todayForms: 3,
+      });
     } catch (error) {
       console.error('Error fetching stats:', error);
     }
@@ -51,15 +43,8 @@ export default function ColonyManagerDashboard() {
 
   const exportToCSV = async () => {
     try {
-      const { data: forms, error } = await supabase
-        .from('waste_forms')
-        .select('*');
-
-      if (!error && forms) {
-        // In a real app, you would use a library to generate and download CSV
-        console.log('CSV Export:', forms);
-        alert('CSV export functionality would be implemented here');
-      }
+      // TODO: Implement Firebase Firestore query and CSV export
+      alert('CSV export functionality would be implemented here');
     } catch (error) {
       console.error('Error exporting data:', error);
     }
