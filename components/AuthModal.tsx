@@ -9,7 +9,10 @@ import {
   Alert,
   Animated,
   ScrollView,
+  Dimensions,
 } from 'react-native';
+
+const { width } = Dimensions.get('window');
 import { X } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 
