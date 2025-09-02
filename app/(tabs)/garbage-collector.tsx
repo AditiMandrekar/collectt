@@ -101,7 +101,7 @@ export default function GarbageCollectorDashboard() {
         {/* Quick Actions */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Quick Actions</Text>
-          
+
           <View style={styles.actionsGrid}>
             {quickActions.map((action, index) => (
               <TouchableOpacity
@@ -127,7 +127,7 @@ export default function GarbageCollectorDashboard() {
         {/* Recent Activity */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Recent Activity</Text>
-          
+
           <View style={styles.activityCard}>
             <View style={styles.activityHeader}>
               <View style={styles.activityIcon}>
