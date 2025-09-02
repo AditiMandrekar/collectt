@@ -10,7 +10,6 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChartBar as BarChart3, Users, FileText, Download, TrendingUp, MapPin, Calendar } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/lib/supabase';
 
 const { width } = Dimensions.get('window');
 

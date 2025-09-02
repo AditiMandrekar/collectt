@@ -12,7 +12,6 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { FileText, Camera, Save, MapPin, Weight, Trash2, SquareCheck as CheckSquare, Square } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 
 const wasteTypes = [

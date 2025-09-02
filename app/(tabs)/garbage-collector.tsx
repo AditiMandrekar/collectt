@@ -10,7 +10,6 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { FileText, MapPin, ChartBar as BarChart3, Camera, Calendar, Weight, Plus } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 
 const { width } = Dimensions.get('window');
