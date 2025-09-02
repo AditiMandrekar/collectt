@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import {
   View,
@@ -24,18 +25,6 @@ export default function ProfileScreen() {
       // For now, just simulate success
       Alert.alert('Success', 'Profile updated successfully!');
       setIsEditing(false);
-    } catch (error) {
-      console.error('Error updating profile:', error);
-      Alert.alert('Error', 'Failed to update profile');
-    }
-  };
-
-      if (error) {
-        Alert.alert('Error', 'Failed to update profile');
-      } else {
-        Alert.alert('Success', 'Profile updated successfully');
-        setIsEditing(false);
-      }
     } catch (error) {
       console.error('Error updating profile:', error);
       Alert.alert('Error', 'Failed to update profile');
