@@ -1,12 +1,32 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
-import { Session, User } from '@supabase/supabase-js';
-import { Database } from '@/types/database';
+import { 
+  createUserWithEmailAndPassword, 
+  signInWithEmailAndPassword, 
+  signOut as firebaseSignOut,
+  onAuthStateChanged,
+  User
+} from 'firebase/auth';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 
-type UserProfile = Database['public']['Tables']['user_profiles']['Row'];
+type UserProfile = {
+  id: string;
+  email: string;
+  role: 'garbage_collector' | 'colony_manager' | 'government_authority';
+  name: string;
+  address?: string;
+  date_of_birth?: string;
+  employee_id?: string;
+  profile_picture?: string;
+  contact_number?: string;
+  assigned_colony?: string;
+  vehicle_number?: string;
+  supervisor_name?: string;
+  created_at: string;
+  updated_at: string;
+};
 
 interface AuthContextType {
-  session: Session | null;
   user: User | null;
   userProfile: UserProfile | null;
   loading: boolean;
@@ -26,50 +46,29 @@ export const useAuth = () => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchUserProfile(session.user.id);
-      } else {
-        setLoading(false);
-      }
-    });
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchUserProfile(session.user.id);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
+      if (user) {
+        fetchUserProfile(user.uid);
       } else {
         setUserProfile(null);
         setLoading(false);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return unsubscribe;
   }, []);
 
   const fetchUserProfile = async (userId: string) => {
     try {
-      const { data, error } = await supabase
-        .from('user_profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
-
-      if (error && error.code !== 'PGRST116') {
-        console.error('Error fetching user profile:', error);
-      } else {
-        setUserProfile(data);
+      const userDoc = await getDoc(doc(db, 'user_profiles', userId));
+      if (userDoc.exists()) {
+        setUserProfile(userDoc.data() as UserProfile);
       }
     } catch (error) {
       console.error('Error fetching user profile:', error);
@@ -79,48 +78,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signUp = async (email: string, password: string, role: string, name: string) => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+    const { user } = await createUserWithEmailAndPassword(auth, email, password);
 
-    if (error) throw error;
+    if (user) {
+      const userProfile: UserProfile = {
+        id: user.uid,
+        email,
+        role: role as any,
+        name,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
 
-    if (data.user) {
-      // Create user profile
-      const { error: profileError } = await supabase
-        .from('user_profiles')
-        .insert({
-          id: data.user.id,
-          email,
-          role: role as any,
-          name,
-        });
-
-      if (profileError) {
-        console.error('Error creating user profile:', profileError);
-      }
+      await setDoc(doc(db, 'user_profiles', user.uid), userProfile);
     }
   };
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) throw error;
+    await signInWithEmailAndPassword(auth, email, password);
   };
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
+    await firebaseSignOut(auth);
   };
 
   return (
     <AuthContext.Provider
       value={{
-        session,
         user,
         userProfile,
         loading,

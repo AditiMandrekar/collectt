@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
   },
   reviewCard: {
-    width: width * 0.8,
+    width: Dimensions.get('window').width * 0.8,
     backgroundColor: '#fff',
     padding: 20,
     borderRadius: 15,
